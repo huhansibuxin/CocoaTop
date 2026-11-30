@@ -196,12 +196,12 @@
 
 - (void)searchBarTextDidBeginEditing:(UISearchBar *)searchBar
 {
-	searchBar.placeholder = [NSString stringWithFormat:@"filter by %@ <tap another column>", filterColumn.fullname.lowercaseString];
+	searchBar.placeholder = @"filter by command line";
 }
 
 - (void)searchBarTextDidEndEditing:(UISearchBar *)searchBar
 {
-	searchBar.placeholder = [NSString stringWithFormat:@"filter by %@", filterColumn.fullname.lowercaseString];
+	searchBar.placeholder = @"filter by command line";
 }
 
 - (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar
@@ -408,20 +408,13 @@ static UIImage *CTRefreshToggleImage(BOOL play)
 			loc.x -= col.width;
 			continue;
 		}
-		if (filter.isFirstResponder && !filter.text.length) {
-			// Change filtering column
-			filterColumn = col;
-			[[CocoaTopPreferences sharedPreferences] setObject:@(col.tag) forKey:@"FilterColumn"];
-			[self searchBarTextDidEndEditing:filter];
-		} else {
-			// Change sorting column
-			sortDescending = sortColumn == col ? !sortDescending : col.style & ColumnStyleSortDesc;
-			[header sortColumnOld:sortColumn New:col desc:sortDescending];
-			sortColumn = col;
-			[[CocoaTopPreferences sharedPreferences] setObject:@(col.tag) forKey:@"SortColumn"];
-			[[CocoaTopPreferences sharedPreferences] setObject:@(sortDescending) forKey:@"SortDescending"];
-			[timer fire];
-		}
+		// 搜索框固定只过滤 Command line，点任意表头都只改排序列，不再切换过滤列
+		sortDescending = sortColumn == col ? !sortDescending : (col.style & ColumnStyleSortDesc);
+		[header sortColumnOld:sortColumn New:col desc:sortDescending];
+		sortColumn = col;
+		[[CocoaTopPreferences sharedPreferences] setObject:@(col.tag) forKey:@"SortColumn"];
+		[[CocoaTopPreferences sharedPreferences] setObject:@(sortDescending) forKey:@"SortDescending"];
+		[timer fire];
 		break;
 	}
 }
@@ -458,7 +451,8 @@ static UIImage *CTRefreshToggleImage(BOOL play)
 		windowWidth = UIScreen.mainScreen.bounds.size.width;
 	columns = [PSColumn psGetShownColumnsWithWidth:windowWidth];
 	// Find sort column and create table header
-	filterColumn = [PSColumn psColumnWithTag:[[[CocoaTopPreferences sharedPreferences] objectForKey:@"FilterColumn"] integerValue]];
+	// 搜索框固定只过滤 Command line（tag 0），不再读 FilterColumn 偏好里的旧值
+	filterColumn = [PSColumn psColumnWithTag:0];
 	[self searchBarTextDidEndEditing:filter];
 	sortColumn = [PSColumn psColumnWithTag:[[[CocoaTopPreferences sharedPreferences] objectForKey:@"SortColumn"] integerValue]];
 	if (!sortColumn) sortColumn = columns.count ? columns[0] : [PSColumn psColumnWithTag:3];

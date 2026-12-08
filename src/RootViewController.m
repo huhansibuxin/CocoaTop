@@ -15,11 +15,9 @@
 #define NTSTAT_PREQUERY_INTERVAL	0.1
 #define ROOT_HIDE_CONFIG_PLIST jbroot(@"/var/mobile/Library/RootHide/RootHideConfig.plist")
 
-// 顶部状态栏压缩内存大小：只输出大小，不加前缀（>=1GB 用 GB，否则 MB）
+// 顶部状态栏压缩内存大小：只输出大小，不加前缀；统一用 MB，四舍五入取整
 static NSString *CTCompressedMemText(uint64_t bytes)
 {
-	if (bytes >= 1024ULL * 1024 * 1024)
-		return [NSString stringWithFormat:@"%.2f GB", (double)bytes / 1073741824.0];
 	return [NSString stringWithFormat:@"%.0f MB", (double)bytes / 1048576.0];
 }
 

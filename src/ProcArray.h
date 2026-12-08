@@ -21,6 +21,8 @@
 @property (assign) uint64_t memUsed;
 @property (assign) uint64_t memFree;
 @property (assign) uint64_t memTotal;
+// 压缩内存（compressor_page_count * pagesize），与控制中心类内存插件同源
+@property (assign) uint64_t memCompressed;
 @property (assign) unsigned int totalCpu;
 @property (assign) unsigned int threadCount;
 @property (assign) unsigned int portCount;

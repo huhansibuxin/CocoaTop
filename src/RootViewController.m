@@ -15,6 +15,14 @@
 #define NTSTAT_PREQUERY_INTERVAL	0.1
 #define ROOT_HIDE_CONFIG_PLIST jbroot(@"/var/mobile/Library/RootHide/RootHideConfig.plist")
 
+// 顶部状态栏压缩内存大小：只输出大小，不加前缀（>=1GB 用 GB，否则 MB）
+static NSString *CTCompressedMemText(uint64_t bytes)
+{
+	if (bytes >= 1024ULL * 1024 * 1024)
+		return [NSString stringWithFormat:@"%.2f GB", (double)bytes / 1073741824.0];
+	return [NSString stringWithFormat:@"%.0f MB", (double)bytes / 1048576.0];
+}
+
 @implementation UIScrollView (AdjustInset)
 
 -(UIEdgeInsets)realUIContentInset {
@@ -347,17 +355,19 @@ static UIImage *CTRefreshToggleImage(BOOL play)
     
     if (shortLabel) {
         statusLabel.frame = CGRectMake(statusLabel.frame.origin.x, statusLabel.frame.origin.y, self.tableView.frame.size.width - 80, 40);
-        statusLabel.text = [NSString stringWithFormat:@"Free: %.1f MB  CPU: %.1f%%",
+        statusLabel.text = [NSString stringWithFormat:@"Free: %.1f MB  CPU: %.1f%%  %@",
         (float)procs.memFree / 1024 / 1024,
-        (float)procs.totalCpu / 10];
+        (float)procs.totalCpu / 10,
+        CTCompressedMemText(procs.memCompressed)];
     } else {
         statusLabel.frame = CGRectMake(statusLabel.frame.origin.x, statusLabel.frame.origin.y, self.tableView.frame.size.width - 150, 40);
-        statusLabel.text = [NSString stringWithFormat:@"Processes: %lu   Threads: %lu   Free: %.1f/%.1f MB   CPU: %.1f%%",
+        statusLabel.text = [NSString stringWithFormat:@"Processes: %lu   Threads: %lu   Free: %.1f/%.1f MB   CPU: %.1f%%   %@",
         (unsigned long)procs.totalCount,
         (unsigned long)procs.threadCount,
         (float)procs.memFree / 1024 / 1024,
         (float)procs.memTotal / 1024 / 1024,
-        (float)procs.totalCpu / 10];
+        (float)procs.totalCpu / 10,
+        CTCompressedMemText(procs.memCompressed)];
     }
 	// Query network statistics, cause no one did it before.
 	if (![_timer isKindOfClass:[NSTimer class]])
@@ -488,17 +498,19 @@ static UIImage *CTRefreshToggleImage(BOOL play)
             if (lastHorizationWindowSizeClass != self.view.window.traitCollection.horizontalSizeClass || lastHorizationWindowWidth != self.view.bounds.size.width) {
                 if (self.view.window.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassCompact) {
                     statusLabel.frame = CGRectMake(statusLabel.frame.origin.x, statusLabel.frame.origin.y, self.tableView.frame.size.width - 80, 40);
-                    statusLabel.text = [NSString stringWithFormat:@"Free: %.1f MB  CPU: %.1f%%",
+                    statusLabel.text = [NSString stringWithFormat:@"Free: %.1f MB  CPU: %.1f%%  %@",
                     (float)procs.memFree / 1024 / 1024,
-                    (float)procs.totalCpu / 10];
+                    (float)procs.totalCpu / 10,
+                    CTCompressedMemText(procs.memCompressed)];
                 } else {
                     statusLabel.frame = CGRectMake(statusLabel.frame.origin.x, statusLabel.frame.origin.y, self.tableView.frame.size.width - 150, 40);
-                    statusLabel.text = [NSString stringWithFormat:@"Processes: %lu   Threads: %lu   Free: %.1f/%.1f MB   CPU: %.1f%%",
+                    statusLabel.text = [NSString stringWithFormat:@"Processes: %lu   Threads: %lu   Free: %.1f/%.1f MB   CPU: %.1f%%   %@",
                     (unsigned long)procs.totalCount,
                     (unsigned long)procs.threadCount,
                     (float)procs.memFree / 1024 / 1024,
                     (float)procs.memTotal / 1024 / 1024,
-                    (float)procs.totalCpu / 10];
+                    (float)procs.totalCpu / 10,
+                    CTCompressedMemText(procs.memCompressed)];
                 }
                 lastHorizationWindowSizeClass = self.view.window.traitCollection.horizontalSizeClass;
                 lastHorizationWindowWidth = self.view.bounds.size.width;

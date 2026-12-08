@@ -112,6 +112,8 @@ int sort_procs_by_pid(const void *p1, const void *p2)
 //#endif
 		self.memFree = vm_stat.free_count * pagesize;
 		self.memUsed = self.memTotal - self.memFree;
+		// 压缩内存大小：控制中心类内存插件第二组数据同源（HOST_VM_INFO64 compressor_page_count）
+		self.memCompressed = (uint64_t)vm_stat.compressor_page_count * pagesize;
 	}
 /*
 	host_cpu_load_info_data_t cpu_stat;
